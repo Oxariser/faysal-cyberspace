@@ -17,29 +17,32 @@ const REDUCED = () =>
 const NAV = [
   { id: "about", label: "ABOUT" },
   { id: "skills", label: "SKILLS" },
-  { id: "work", label: "WORK" },
   { id: "platforms", label: "PLATFORMS" },
+  { id: "work", label: "WORK" },
   { id: "contact", label: "CONTACT" },
 ];
 
 const SKILLS = [
-  { name: "Python", level: 85, note: "Scripting and security tooling." },
-  { name: "Prompt Engineering", level: 85, note: "Working with AI systems day to day." },
-  { name: "Web Development", level: 80, note: "React, TypeScript and Tailwind builds." },
-  { name: "Burp Suite", level: 80, note: "Web application testing workflow." },
-  { name: "Web Security", level: 80, note: "Finding and fixing web weaknesses." },
-  { name: "Wireshark", level: 75, note: "Packet capture and traffic analysis." },
-  { name: "Network Security", level: 75, note: "How networks break, and how they hold." },
-  { name: "Penetration Testing", level: 70, note: "Hands-on offensive testing practice." },
-  { name: "Vulnerability Assessment", level: 70, note: "Scanning, triage and reporting." },
-  { name: "AI Security", level: 60, note: "Securing AI features and the data behind them." },
-  { name: "Cloud Security", level: 55, note: "Cloud setups, access and exposure." },
+  { name: "Python", group: "Building & AI", level: 85, note: "Scripting and security tooling." },
+  { name: "Prompt Engineering", group: "Building & AI", level: 85, note: "Working with AI systems day to day." },
+  { name: "Web Development", group: "Building & AI", level: 80, note: "React, TypeScript and Tailwind builds." },
+  { name: "Burp Suite", group: "Security practice", level: 80, note: "Web application testing workflow." },
+  { name: "Web Security", group: "Security practice", level: 80, note: "Finding and fixing web weaknesses." },
+  { name: "Wireshark", group: "Security practice", level: 75, note: "Packet capture and traffic analysis." },
+  { name: "Network Security", group: "Security practice", level: 75, note: "How networks break, and how they hold." },
+  { name: "Penetration Testing", group: "Security practice", level: 70, note: "Hands-on offensive testing practice." },
+  { name: "Vulnerability Assessment", group: "Security practice", level: 70, note: "Scanning, triage and reporting." },
+  { name: "AI Security", group: "Security practice", level: 60, note: "Securing AI features and the data behind them." },
+  { name: "Cloud Security", group: "Security practice", level: 55, note: "Cloud setups, access and exposure." },
 ];
 
 const STACK = [
-  "React", "TypeScript", "Tailwind CSS", "Python", "Burp Suite", "Wireshark",
-  "TryHackMe", "Hack The Box", "Vercel", "GitHub", "Supabase", "GSAP",
+  "Penetration Testing", "Web Security", "Python", "React", "TypeScript",
+  "Tailwind CSS", "Burp Suite", "Wireshark", "Network Security",
+  "Prompt Engineering", "AI Security", "Cloud Security", "TryHackMe",
+  "Hack The Box", "CTF", "Vercel", "GitHub", "Supabase", "GSAP",
 ];
+const SKILL_GROUPS = ["Security practice", "Building & AI"];
 
 /* ---------- background canvas: capped, throttled, static under reduced motion ---------- */
 function BgCanvas() {
@@ -177,7 +180,7 @@ function Decrypted({ text }: { text: string }) {
 }
 
 function Rotator() {
-  const words = ["DEFEND.", "DETECT.", "RESPOND."];
+  const words = ["PENETRATION TESTING.", "WEB SECURITY.", "PYTHON.", "REACT."];
   const [i, setI] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -193,7 +196,7 @@ function Rotator() {
   return <span ref={ref} className="rotator">{words[i]}</span>;
 }
 
-/* ---------- Reflective founder ID card ---------- */
+/* ---------- Reflective personal ID card ---------- */
 function IdCard() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -219,13 +222,14 @@ function IdCard() {
       <div ref={ref} className="id-card">
         <div className="id-glare" aria-hidden="true" />
         <div className="id-top">
-          <img src="/sentryon-shield.svg" alt="Sentryon shield logo" />
-          <span>FOUNDER ID</span>
+          <span className="id-mark" aria-hidden="true">FF</span>
+          <span>PERSONAL CV</span>
         </div>
-        <img className="id-photo" src="/fahim-portrait.svg" alt="Fahim Faysal, Founder of Sentryon" loading="lazy" />
+        <img className="id-photo" src="/fahim-portrait.svg" alt="Fahim Faysal" loading="lazy" />
         <div className="id-name">
           <h3>Fahim Faysal</h3>
-          <p>Founder — Sentryon</p>
+          <p>Cybersecurity · Web Development</p>
+          <small>Founder — Sentryon</small>
         </div>
         <div className="id-foot">
           <span>4827 1935 2601</span>
@@ -239,15 +243,17 @@ function IdCard() {
 /* ---------- typed terminal (sample-labelled) ---------- */
 const TERM: { cmd?: string; out?: string; ok?: boolean }[] = [
   { cmd: "whoami" },
-  { out: "fahim_faysal — founder, sentryon" },
-  { cmd: "cat scope.txt" },
-  { out: "defend / detect / respond" },
+  { out: "fahim_faysal — 0xariser" },
+  { cmd: "cat focus.txt" },
+  { out: "penetration testing · web security · python · react" },
+  { cmd: "train --platforms" },
+  { out: "tryhackme · hack the box · ctf practice" },
   { cmd: "recon --target example.com" },
   { out: "ports scanned · services mapped · surface noted" },
   { cmd: "report --format plain" },
-  { out: "findings written so a client can act on them", ok: true },
+  { out: "findings written so people can act on them", ok: true },
   { cmd: "status" },
-  { out: "building sentryon — www.sentryon.cv", ok: true },
+  { out: "open to remote opportunities", ok: true },
 ];
 function Terminal() {
   const [lines, setLines] = useState<string[]>([]);
@@ -292,7 +298,7 @@ function Terminal() {
   return (
     <div>
       <div ref={ref} className="terminal" data-reveal>
-        <div className="term-head"><i /><i /><i /><span>FAHIM@SENTRYON — PROCESS</span></div>
+        <div className="term-head"><i /><i /><i /><span>FAHIM@0XARISER — HOW I WORK</span></div>
         <div className="term-body" aria-label="Sample terminal session showing how Fahim works">
           {TERM.map((l, i) => {
             const text = lines[i];
@@ -360,7 +366,7 @@ function ContactForm() {
       {state === "ok" && <p className="form-msg ok" role="status">Message sent. I will get back to you.</p>}
       {state === "err" && (
         <p className="form-msg err" role="alert">
-          That did not go through. Email me directly at sentryonltd@outlook.com.
+          That did not go through. Email me directly at fahimfaysal127@gmail.com.
         </p>
       )}
     </form>
@@ -572,8 +578,8 @@ export default function App() {
         <div className="wrap">
           <div className="nav-inner">
             <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); goTo("top"); }}>
-              <img src="/sentryon-shield.svg" alt="" />
-              <span>FAHIM FAYSAL<small>FOUNDER — SENTRYON</small></span>
+              <span className="brand-mark" aria-hidden="true">FF</span>
+              <span>0XARISER<small>FAHIM FAYSAL</small></span>
             </a>
             <nav className="nav-links" ref={linksRef} aria-label="Sections">
               <span ref={pillRef} className="nav-pill" aria-hidden="true" style={{ opacity: 0 }} />
@@ -585,8 +591,8 @@ export default function App() {
                 </a>
               ))}
             </nav>
-            <a className="btn btn-red nav-cta" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-              SENTRYON <ArrowUpRight size={14} />
+            <a className="btn btn-red nav-cta" href="#contact" onClick={(e) => { e.preventDefault(); goTo("contact"); }}>
+              CONTACT ME <ArrowUpRight size={14} />
             </a>
             <button className="menu-btn" aria-label="Open menu" aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}>
@@ -606,11 +612,11 @@ export default function App() {
               {n.label}<span>0{i + 1}</span>
             </a>
           ))}
-          <a href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-            SENTRYON<span>↗</span>
+          <a href="https://github.com/Oxariser" target="_blank" rel="noreferrer">
+            GITHUB<span>↗</span>
           </a>
-          <a href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">
-            FOUNDER PAGE<span>↗</span>
+          <a href="mailto:fahimfaysal127@gmail.com">
+            EMAIL ME<span>↗</span>
           </a>
         </div>
       )}
@@ -620,36 +626,39 @@ export default function App() {
         <section className="hero" style={{ paddingTop: 128 }}>
           <div className="wrap hero-grid">
             <div className="hero-copy-block">
-              <p className="eyebrow"><Decrypted text="FOUNDER — SENTRYON" /></p>
+              <p className="eyebrow"><Decrypted text="CYBERSECURITY · WEB DEVELOPMENT" /></p>
               <h1 aria-label="Fahim Faysal">
                 <span className="line"><span>FAHIM</span></span>
                 <span className="line"><span className="red">FAYSAL</span></span>
               </h1>
               <p className="hero-role">
-                I founded <b>Sentryon</b>.<span className="sep">/</span><Rotator />
+                I test <b>security</b>. I build for the <b>web</b>.
+                <span className="sep">/</span><Rotator />
               </p>
               <p className="hero-copy">
-                Sentryon is the cybersecurity company I built and lead. My work sits on
-                both sides of the line: testing systems the way an attacker would, then
-                closing the gaps before someone else finds them.
+                I am Fahim Faysal, also known as 0xAriser. I train on TryHackMe and
+                Hack The Box, test web applications with tools like Burp Suite, and
+                build sites with React, TypeScript and Python. Along the way I also
+                founded Sentryon, the cybersecurity company in my work below.
               </p>
               <div className="hero-actions">
-                <a className="btn btn-red" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-                  VISIT SENTRYON <ArrowUpRight size={15} />
+                <a className="btn btn-red" href="#skills" onClick={(e) => { e.preventDefault(); goTo("skills"); }}>
+                  SEE MY SKILLS <ArrowUpRight size={15} />
                 </a>
                 <a className="btn btn-ghost" href="#work" onClick={(e) => { e.preventDefault(); goTo("work"); }}>
                   SEE THE WORK
                 </a>
               </div>
               <div className="hero-meta">
-                <span>ROLE <b>FOUNDER</b></span>
-                <span>COMPANY <b>SENTRYON</b></span>
+                <span>FOCUS <b>SECURITY + WEB DEV</b></span>
+                <span>TRAINS ON <b>TRYHACKME · HTB</b></span>
                 <span>BASE <b>BANGLADESH · REMOTE</b></span>
+                <span>ALSO <b>FOUNDER, SENTRYON</b></span>
               </div>
             </div>
             <div className="portrait-frame">
-              <img src="/fahim-portrait.svg" alt="Fahim Faysal, Founder of Sentryon" fetchPriority="high" />
-              <div className="portrait-tag"><b>●</b> FAHIM FAYSAL — FOUNDER</div>
+              <img src="/fahim-portrait.svg" alt="Fahim Faysal" fetchPriority="high" />
+              <div className="portrait-tag"><b>●</b> FAHIM FAYSAL — 0XARISER</div>
             </div>
           </div>
           <div className="scroll-cue" aria-hidden="true">SCROLL<i /></div>
@@ -671,34 +680,36 @@ export default function App() {
           <div className="wrap">
             <div className="sec-head" data-reveal>
               <p className="eyebrow">01 — About</p>
-              <h2>The founder<br />behind <span className="red">Sentryon</span></h2>
+              <h2>Security first.<br /><span className="red">Builder</span> too.</h2>
               <div className="rule" />
             </div>
             <div className="about-grid">
               <div className="about-copy" data-reveal>
                 <p>
-                  I am <b>Fahim Faysal</b>, founder of <b>Sentryon</b>. I started where most
-                  security people start: taking systems apart to see how they work, on
-                  TryHackMe, Hack The Box and in hands-on practice.
+                  I got into security by taking systems apart to see how they work.
+                  TryHackMe rooms, Hack The Box machines, CTF challenges, then the same
+                  habits on real web applications: scope it, test it, write down what
+                  I find so it can actually be fixed.
                 </p>
                 <p>
-                  That turned into Sentryon, a cybersecurity company built around three
-                  jobs: <b>defend</b> what clients run, <b>detect</b> what gets through,
-                  and <b>respond</b> when something does. I lead the company and I still
-                  do the technical work myself, from offensive testing to the site you
-                  are reading now.
+                  The other half of my work is building. React, TypeScript and Tailwind
+                  for the front end, Python for scripting and tooling, and a lot of
+                  hands-on practice with Burp Suite and Wireshark in between. This
+                  page is one of my builds. So is the platform behind Sentryon.
                 </p>
                 <p>
-                  Outside Sentryon I contribute as an ambassador in the ResearchSec
-                  community and keep sharpening the same skills this page lists. No
+                  Sentryon is the cybersecurity company I founded along the way, and
+                  it sits in my work below as one project among others. I also
+                  contribute as an ambassador in the ResearchSec community and hold a
+                  CSCI certification from a 2-month cybersecurity internship. No
                   shortcuts. Test it, break it, fix it, write it down plainly.
                 </p>
                 <dl className="fact-rows">
-                  <div><dt>Role</dt><dd>Founder, Sentryon</dd></div>
-                  <div><dt>Focus</dt><dd>Offensive testing · Detection · Response</dd></div>
-                  <div><dt>Community</dt><dd>ResearchSec Ambassador</dd></div>
+                  <div><dt>Focus</dt><dd>Cybersecurity · Web development</dd></div>
+                  <div><dt>Trains on</dt><dd>TryHackMe · Hack The Box · CTF</dd></div>
+                  <div><dt>Community</dt><dd>ResearchSec · Secure Byte Ambassador</dd></div>
                   <div><dt>Certification</dt><dd>CSCI — 2-month cybersecurity internship</dd></div>
-                  <div><dt>Founder page</dt><dd><a href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">sentryon.cv/founder ↗</a></dd></div>
+                  <div><dt>Also</dt><dd>Founder, <a href="https://www.sentryon.cv" target="_blank" rel="noreferrer">Sentryon ↗</a></dd></div>
                 </dl>
               </div>
               <IdCard />
@@ -716,8 +727,14 @@ export default function App() {
                 portfolio. They move when the work proves they should.</p>
               <div className="rule" />
             </div>
-            <div className="skills-grid">
-              {SKILLS.map((s) => (
+            {SKILL_GROUPS.map((group) => (
+              <div key={group} className="skill-group">
+                <div className="skill-group-head" data-reveal>
+                  <h3>{group}</h3>
+                  <span>{SKILLS.filter((s) => s.group === group).length} SKILLS</span>
+                </div>
+                <div className="skills-grid">
+              {SKILLS.filter((s) => s.group === group).map((s) => (
                 <article key={s.name} className="skill-card" data-level={s.level} data-reveal>
                   <div className="skill-top">
                     <h3>{s.name}</h3>
@@ -727,85 +744,9 @@ export default function App() {
                   <p className="skill-note">{s.note}</p>
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* WORK */}
-        <section id="work">
-          <div className="wrap">
-            <div className="sec-head" data-reveal>
-              <p className="eyebrow">03 — Work</p>
-              <h2>Flagship: <span className="red">Sentryon</span></h2>
-              <div className="rule" />
-            </div>
-
-            <article className="flagship" data-reveal>
-              <img className="shield-bg" src="/sentryon-shield.svg" alt="" aria-hidden="true" loading="lazy" />
-              <span className="tag">Founder</span>
-              <h3>Sentryon</h3>
-              <p>
-                The cybersecurity company I founded and lead. Sentryon helps organisations
-                see their own systems the way an attacker does, then hardens what matters.
-                I built its platform and site, and I run its security work end to end.
-              </p>
-              <div className="pillars">
-                <div className="pillar">
-                  <h4>DEFEND</h4>
-                  <p>Hardening, secure configuration and closing known gaps before they are used.</p>
-                </div>
-                <div className="pillar">
-                  <h4>DETECT</h4>
-                  <p>Threat detection and monitoring, so intrusions surface early instead of late.</p>
-                </div>
-                <div className="pillar">
-                  <h4>RESPOND</h4>
-                  <p>Incident response with a clear head: contain, understand, recover, report.</p>
                 </div>
               </div>
-              <div className="flagship-actions">
-                <a className="btn btn-red" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-                  WWW.SENTRYON.CV <ArrowUpRight size={15} />
-                </a>
-                <a className="btn btn-ghost" href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">
-                  FOUNDER PAGE <ArrowUpRight size={15} />
-                </a>
-              </div>
-            </article>
-
-            <div className="projects-grid">
-              <article className="project-card" data-reveal>
-                <span className="tag">Live</span>
-                <h3>This portfolio</h3>
-                <p>
-                  Designed and built by me: React, TypeScript, GSAP scroll animation and a
-                  HUD interface in Sentryon black and red. The page you are scrolling is
-                  the proof of work.
-                </p>
-                <div className="chips"><span>React</span><span>TypeScript</span><span>GSAP</span><span>Tailwind CSS</span><span>Vercel</span></div>
-              </article>
-              <article className="project-card" data-reveal>
-                <span className="tag grey">Planned</span>
-                <h3>Vulnerability scanner tool</h3>
-                <p>A Python-based scanner for web applications. Planned, not shipped yet,
-                  and labelled that way until it is.</p>
-                <div className="chips"><span>Python</span><span>Web security</span></div>
-              </article>
-              <article className="project-card" data-reveal>
-                <span className="tag grey">In research</span>
-                <h3>Network security monitor</h3>
-                <p>Researching a monitoring tool that flags suspicious activity on a
-                  network early. Still in the research stage.</p>
-                <div className="chips"><span>Network security</span><span>Detection</span></div>
-              </article>
-              <article className="project-card" data-reveal>
-                <span className="tag grey">Ongoing</span>
-                <h3>CTF challenge solutions</h3>
-                <p>Write-ups and solutions from capture-the-flag practice, documented as
-                  I work through them.</p>
-                <div className="chips"><span>CTF</span><span>Write-ups</span></div>
-              </article>
-            </div>
+            ))}
           </div>
         </section>
 
@@ -813,8 +754,11 @@ export default function App() {
         <section id="platforms">
           <div className="wrap">
             <div className="sec-head" data-reveal>
-              <p className="eyebrow">04 — Platforms &amp; credentials</p>
+              <p className="eyebrow">03 — Platforms &amp; credentials</p>
               <h2>Where I <span className="red">train and contribute</span></h2>
+              <p>Hands-on practice is where my security skills come from. These are the
+                platforms I train on, the communities I contribute to, and the
+                certification behind them.</p>
               <div className="rule" />
             </div>
             <div className="platforms">
@@ -861,30 +805,90 @@ export default function App() {
           </div>
         </section>
 
+        {/* WORK */}
+        <section id="work">
+          <div className="wrap">
+            <div className="sec-head" data-reveal>
+              <p className="eyebrow">04 — Work</p>
+              <h2>Selected work<br />&amp; <span className="red">projects</span></h2>
+              <div className="rule" />
+            </div>
+
+            <article className="flagship" data-reveal>
+              <div className="flagship-head">
+                <img className="flagship-shield" src="/sentryon-shield.svg" alt="Sentryon shield logo" loading="lazy" />
+                <span className="tag">Founder &amp; builder</span>
+              </div>
+              <h3>Sentryon</h3>
+              <p>
+                The cybersecurity company I founded. I built its platform and site and
+                lead its security work, from offensive testing to detection and
+                response. It is my biggest build so far, and one part of the work on
+                this page.
+              </p>
+              <div className="chips"><span>Cybersecurity</span><span>Web platform</span><span>Founder</span></div>
+              <div className="flagship-actions">
+                <a className="btn btn-red" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
+                  WWW.SENTRYON.CV <ArrowUpRight size={15} />
+                </a>
+                <a className="btn btn-ghost" href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">
+                  FOUNDER PAGE <ArrowUpRight size={15} />
+                </a>
+              </div>
+            </article>
+
+            <div className="projects-grid">
+              <article className="project-card" data-reveal>
+                <span className="tag">Live</span>
+                <h3>This portfolio</h3>
+                <p>
+                  Designed and built by me: React, TypeScript, GSAP scroll animation and a
+                  HUD interface in black and red. The page you are scrolling is
+                  the proof of work.
+                </p>
+                <div className="chips"><span>React</span><span>TypeScript</span><span>GSAP</span><span>Tailwind CSS</span><span>Vercel</span></div>
+              </article>
+              <article className="project-card" data-reveal>
+                <span className="tag grey">Planned</span>
+                <h3>Vulnerability scanner tool</h3>
+                <p>A Python-based scanner for web applications. Planned, not shipped yet,
+                  and labelled that way until it is.</p>
+                <div className="chips"><span>Python</span><span>Web security</span></div>
+              </article>
+              <article className="project-card" data-reveal>
+                <span className="tag grey">In research</span>
+                <h3>Network security monitor</h3>
+                <p>Researching a monitoring tool that flags suspicious activity on a
+                  network early. Still in the research stage.</p>
+                <div className="chips"><span>Network security</span><span>Detection</span></div>
+              </article>
+              <article className="project-card" data-reveal>
+                <span className="tag grey">Ongoing</span>
+                <h3>CTF challenge solutions</h3>
+                <p>Write-ups and solutions from capture-the-flag practice, documented as
+                  I work through them.</p>
+                <div className="chips"><span>CTF</span><span>Write-ups</span></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
         {/* CONTACT */}
         <section id="contact">
           <div className="wrap">
             <div className="sec-head" data-reveal>
               <p className="eyebrow">05 — Contact</p>
-              <h2>Talk to <span className="red">the founder</span></h2>
-              <p>Security work, collaboration, or a straight question about Sentryon.
+              <h2>Let&apos;s <span className="red">talk</span></h2>
+              <p>Security work, a web build, collaboration, or a straight question.
                 Write to me directly. I read everything myself.</p>
               <div className="rule" />
             </div>
             <div className="contact-grid">
               <div data-reveal>
                 <div className="contact-links">
-                  <a className="contact-link" href="mailto:sentryonltd@outlook.com">
-                    <Mail size={20} />
-                    <span><small>Sentryon email</small><b>sentryonltd@outlook.com</b></span>
-                  </a>
                   <a className="contact-link" href="mailto:fahimfaysal127@gmail.com">
                     <Mail size={20} />
                     <span><small>Personal email</small><b>fahimfaysal127@gmail.com</b></span>
-                  </a>
-                  <a className="contact-link" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-                    <ShieldCheck size={20} />
-                    <span><small>Company</small><b>www.sentryon.cv</b></span>
                   </a>
                   <a className="contact-link" href="https://github.com/Oxariser" target="_blank" rel="noreferrer">
                     <Github size={20} />
@@ -898,10 +902,18 @@ export default function App() {
                     <Facebook size={20} />
                     <span><small>Facebook</small><b>facebook.com/0xAriser</b></span>
                   </a>
+                  <a className="contact-link" href="mailto:sentryonltd@outlook.com">
+                    <Mail size={20} />
+                    <span><small>Sentryon email</small><b>sentryonltd@outlook.com</b></span>
+                  </a>
+                  <a className="contact-link" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
+                    <ShieldCheck size={20} />
+                    <span><small>Company I founded</small><b>www.sentryon.cv</b></span>
+                  </a>
                 </div>
                 <div className="status-box">
-                  STATUS — <b>FOUNDER, SENTRYON</b><br />
-                  AVAILABLE FOR REMOTE OPPORTUNITIES<br />
+                  STATUS — <b>CYBERSECURITY · WEB DEVELOPMENT</b><br />
+                  FOUNDER, SENTRYON · AVAILABLE FOR REMOTE OPPORTUNITIES<br />
                   USUAL RESPONSE — WITHIN 24 HOURS
                 </div>
               </div>
@@ -914,15 +926,15 @@ export default function App() {
       <footer>
         <div className="wrap foot">
           <div className="foot-brand">
-            <img src="/sentryon-shield.svg" alt="" />
-            <span>FAHIM FAYSAL — FOUNDER OF SENTRYON</span>
+            <span className="brand-mark" aria-hidden="true">FF</span>
+            <span>FAHIM FAYSAL — 0XARISER</span>
           </div>
           <small>
+            <a href="https://github.com/Oxariser" target="_blank" rel="noreferrer">GITHUB</a>
+            {"  ·  "}
+            <a href="mailto:fahimfaysal127@gmail.com">FAHIMFAYSAL127@GMAIL.COM</a>
+            {"  ·  "}
             <a href="https://www.sentryon.cv" target="_blank" rel="noreferrer">SENTRYON.CV</a>
-            {"  ·  "}
-            <a href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">FOUNDER</a>
-            {"  ·  "}
-            <a href="mailto:sentryonltd@outlook.com">SENTRYONLTD@OUTLOOK.COM</a>
           </small>
         </div>
       </footer>
