@@ -114,13 +114,16 @@ function HudCursor() {
   useEffect(() => {
     const el = ref.current;
     if (!el || REDUCED()) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
+    // Native cursor is hidden only from here: reticle mounted + fine pointer proven.
     document.documentElement.classList.add("hud-cursor");
-    const xTo = gsap.quickTo(el, "x", { duration: 0.32, ease: "power3" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.32, ease: "power3" });
+    const xTo = gsap.quickTo(el, "x", { duration: 0.12, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.12, ease: "power3.out" });
     gsap.set(el, { x: -100, y: -100 });
+    let seen = false;
     const move = (e: PointerEvent) => {
-      xTo(e.clientX); yTo(e.clientY);
+      if (!seen) { seen = true; gsap.set(el, { x: e.clientX, y: e.clientY }); }
+      else { xTo(e.clientX); yTo(e.clientY); }
       const t = e.target as HTMLElement;
       const typing = !!t.closest("input, textarea, select");
       el.classList.toggle("on", !typing);
@@ -385,6 +388,7 @@ export default function App() {
 
   const goTo = (id: string) => {
     setMenuOpen(false);
+    if (id === "top") setActive("");
     const target = document.getElementById(id);
     if (!target) return;
     const jump = () => {
@@ -515,6 +519,11 @@ export default function App() {
         });
       }
 
+      // hero has no nav item: clear the pill while it is in view
+      ScrollTrigger.create({
+        trigger: ".hero", start: "top 45%", end: "bottom 45%",
+        onToggle: (self) => { if (self.isActive) setActive(""); },
+      });
       // active nav section
       NAV.forEach(({ id }) => {
         ScrollTrigger.create({

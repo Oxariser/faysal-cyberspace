@@ -20,9 +20,13 @@ img{max-width:100%;display:block}
 button{font:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 
-/* HUD cursor (desktop fine-pointer only, enabled from JS) */
-html.hud-cursor,html.hud-cursor a,html.hud-cursor button{cursor:none}
-html.hud-cursor input,html.hud-cursor textarea,html.hud-cursor select{cursor:text}
+/* HUD cursor (desktop fine-pointer only; .hud-cursor added from JS only after
+   the reticle mounts and a fine, hover-capable pointer is proven, removed on
+   unmount). Every element is covered so no native arrow can sit beside the
+   reticle; text fields keep the I-beam, selects keep the native cursor. */
+html.hud-cursor,html.hud-cursor *:not(input):not(textarea):not(select){cursor:none!important}
+html.hud-cursor input,html.hud-cursor textarea{cursor:text!important}
+html.hud-cursor select{cursor:auto!important}
 .hud-reticle{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;z-index:9999;opacity:0;transition:opacity .25s}
 .hud-reticle.on{opacity:1}
 .hud-reticle svg{width:100%;height:100%;overflow:visible}
@@ -106,7 +110,11 @@ html.hud-cursor input,html.hud-cursor textarea,html.hud-cursor select{cursor:tex
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* Sections */
-section{padding:104px 0;position:relative}
+section{padding:88px 0;position:relative}
+@media(max-width:767px){section{padding:64px 0}}
+/* Work -> Platforms was a doubled 104+104 gap; tighten that seam only */
+#work{padding-bottom:44px}
+#platforms{padding-top:44px}
 .sec-head{margin-bottom:48px}
 .sec-head h2{font-family:var(--mono);font-weight:700;text-transform:uppercase;line-height:1.02;letter-spacing:-.01em;font-size:clamp(34px,6vw,58px);margin:16px 0 0}
 .sec-head h2 .red{color:var(--red)}
