@@ -13,7 +13,7 @@
 html{scroll-behavior:auto}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
 ::selection{background:var(--red);color:#fff}
 a{color:inherit}
 img{max-width:100%;display:block}
@@ -151,34 +151,87 @@ section{padding:88px 0;position:relative}
 .skill-group-head h3{font-family:var(--mono);font-size:14px;letter-spacing:.24em;text-transform:uppercase;margin:0;color:#fff}
 .skill-group-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--red)}
 .skills-grid{display:grid;gap:14px}
-@media(min-width:700px){.skills-grid{grid-template-columns:1fr 1fr}}
-@media(min-width:1020px){.skills-grid{grid-template-columns:1fr 1fr 1fr}}
+/* Column counts match group sizes so no row leaves an empty slot:
+   Building & AI has 3 cards (one full row), Security practice has 8. */
+@media(min-width:700px){
+  .skills-grid-3{grid-template-columns:repeat(3,1fr)}
+  .skills-grid-4{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1020px){.skills-grid-4{grid-template-columns:repeat(4,1fr)}}
 .skill-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;overflow:hidden;transition:transform .35s var(--ease),border-color .35s}
-.skill-card:hover{transform:translateY(-3px);border-color:rgba(237,28,64,.55)}
+.skill-card:hover{border-color:rgba(237,28,64,.55)}
 .skill-card::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(237,28,64,.13),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
 .skill-card:hover::before{opacity:1}
 .skill-top{display:flex;justify-content:space-between;align-items:center;position:relative}
 .skill-top h3{font-family:var(--mono);font-size:15px;margin:0;letter-spacing:.04em}
 .skill-pct{font-family:var(--mono);font-weight:700;color:var(--red);font-size:17px}
 .skill-bar{height:5px;background:rgba(255,255,255,.09);border-radius:99px;margin-top:16px;overflow:hidden;position:relative}
-.skill-fill{height:100%;background:linear-gradient(90deg,#8f0f27,var(--red));border-radius:99px;transform-origin:0 50%;transform:scaleX(0)}
+.skill-fill{height:100%;background:linear-gradient(90deg,#8f0f27,var(--red));border-radius:99px;transform-origin:0 50%}
 .skill-note{color:var(--muted);font-size:13px;margin-top:11px;line-height:1.55;position:relative}
+.fan-card{will-change:transform}
 
-/* Flagship + projects */
-.flagship{border:1px solid rgba(237,28,64,.4);border-radius:20px;padding:clamp(26px,5vw,52px);background:linear-gradient(150deg,rgba(237,28,64,.10),var(--panel) 55%);position:relative;overflow:hidden}
-.flagship-head{display:flex;align-items:center;gap:16px;position:relative}
-.flagship-shield{width:64px;height:auto}
-.flagship h3{font-family:var(--mono);font-size:clamp(30px,5vw,44px);margin:16px 0 0;text-transform:uppercase;line-height:1;position:relative}
-.flagship>p{color:#d6d6da;line-height:1.7;max-width:58ch;margin-top:18px;position:relative}
-.pillars{display:grid;gap:12px;margin-top:30px;position:relative}
-@media(min-width:760px){.pillars{grid-template-columns:repeat(3,1fr)}}
-.pillar{background:rgba(5,5,5,.55);border:1px solid var(--line);border-radius:14px;padding:18px}
-.pillar h4{font-family:var(--mono);letter-spacing:.22em;font-size:13px;margin:0;color:var(--red)}
-.pillar p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:10px 0 0}
-.flagship-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;position:relative}
-.projects-grid{display:grid;gap:14px;margin-top:14px}
-@media(min-width:860px){.projects-grid{grid-template-columns:1fr 1fr}}
-.project-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;transition:transform .35s var(--ease),border-color .35s}
+/* Skills orbit scene — Sentryon Capabilities mechanics, personal badge.
+   Default (no JS / reduced motion): plain readable grid, scene chrome
+   hidden. JS adds .orbit-live: pinned stage, cards absolute, ring/stack/
+   grid morph driven by GSAP scrub. Transform/opacity only. */
+.orbit-stage{display:grid;gap:14px}
+@media(min-width:700px){.orbit-stage{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){.orbit-stage{grid-template-columns:repeat(4,1fr)}}
+.orbit-ring,.orbit-badge,.orbit-label,.orbit-ui{display:none}
+.orbit-stage.orbit-live{position:relative;display:block;height:700px;overflow:clip}
+@media(min-width:900px){.orbit-stage.orbit-live{height:660px}}
+.orbit-live .orbit-card{position:absolute;left:50%;top:50%;width:calc((100% - 14px)/2);will-change:transform,opacity;backface-visibility:hidden}
+@media(min-width:900px){.orbit-live .orbit-card{width:272px}}
+.orbit-live .orbit-ring{display:block;position:absolute;left:calc(50% + 65px);top:50%;width:670px;height:470px;transform:translate(-50%,-50%);border:1.5px dashed rgba(237,28,64,.35);border-radius:50%;pointer-events:none}
+@media(max-width:899px){.orbit-live .orbit-ring{display:none}}
+.orbit-live .orbit-badge{display:flex;flex-direction:column;align-items:center;gap:7px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:5}
+@media(min-width:900px){.orbit-live .orbit-badge{left:calc(50% + 65px)}}
+@media(max-width:899px){.orbit-live .orbit-badge{top:64px}}
+.orbit-badge-mark{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1.5px solid var(--red);border-radius:16px;font-family:var(--mono);font-weight:700;font-size:24px;background:rgba(237,28,64,.10)}
+.orbit-badge b{font-family:var(--mono);font-size:15px;letter-spacing:.34em;text-indent:.34em}
+.orbit-badge small{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--muted)}
+/* Left label zone — cards never enter it on desktop (ring/stack centre
+   is offset right); on mobile it becomes a top row above the stack. */
+.orbit-live .orbit-label{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;top:50%;transform:translateY(-50%);width:190px;z-index:40;pointer-events:none}
+@media(max-width:899px){
+  .orbit-live .orbit-label{left:0;right:0;top:6px;transform:none;width:auto;flex-direction:row;align-items:baseline;gap:14px}
+  .orbit-label-sub{display:none}
+}
+.orbit-count{font-family:var(--mono);font-weight:700;font-size:30px;color:var(--red);letter-spacing:.06em}
+@media(max-width:899px){.orbit-count{font-size:22px}}
+.orbit-name{font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.04em;color:#fff}
+.orbit-label-sub{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--muted)}
+.orbit-live .orbit-ui{display:flex;flex-direction:column;align-items:center;gap:14px;position:absolute;left:0;right:0;bottom:2px;z-index:40}
+.orbit-dots{display:flex;gap:6px}
+.orbit-dot{width:26px;height:26px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.orbit-dot::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .3s,transform .3s}
+.orbit-dot:hover::after{background:rgba(255,255,255,.6)}
+.orbit-dot.active::after{background:var(--red);transform:scale(1.45)}
+.orbit-progress{width:min(340px,70%);height:2px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.orbit-progress-fill{height:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0)}
+
+/* Projects — every card is an equal peer, Sentryon included.
+   5 cards: desktop uses a 6-col grid (3 + 2 widened) and tablet a
+   2-col grid with the last card spanning full width, so neither
+   breakpoint leaves an orphan empty slot. */
+.projects-grid{display:grid;gap:14px}
+@media(min-width:860px) and (max-width:1019px){
+  .projects-grid{grid-template-columns:1fr 1fr}
+  .projects-grid>.project-card:last-child{grid-column:1/-1}
+}
+@media(min-width:1020px){
+  .projects-grid{grid-template-columns:repeat(6,1fr)}
+  .projects-grid>.project-card{grid-column:span 2}
+  .projects-grid>.project-card:nth-last-child(-n+2){grid-column:span 3}
+}
+.project-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;transition:transform .35s var(--ease),border-color .35s}
+.project-card .chips{margin-top:auto;padding-top:16px}
+.sentryon-card{border-color:rgba(237,28,64,.4);background:linear-gradient(150deg,rgba(237,28,64,.08),var(--panel) 60%)}
+.project-head{display:flex;align-items:center;gap:12px}
+.sentryon-shield{width:38px;height:auto}
+.project-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px}
+.project-links a{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;color:#ff5c7a;text-decoration:none;min-height:32px}
+.project-links a:hover{color:#fff}
 .project-card:hover{transform:translateY(-3px);border-color:rgba(237,28,64,.5)}
 .project-card h3{font-family:var(--mono);font-size:18px;margin:12px 0 0}
 .project-card p{color:var(--muted);line-height:1.65;font-size:14.5px;margin:10px 0 0}
@@ -190,10 +243,18 @@ section{padding:88px 0;position:relative}
 /* Platforms */
 .platforms{display:grid;gap:14px}
 @media(min-width:860px){.platforms{grid-template-columns:repeat(3,1fr)}}
-.platform{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px 30px;text-align:left;transition:transform .35s var(--ease),border-color .35s}
+.platform{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px;text-align:left;transition:transform .35s var(--ease),border-color .35s}
 .platform:hover{transform:translateY(-3px);border-color:rgba(237,28,64,.5)}
-.platform img{height:76px;width:auto;object-fit:contain}
-.platform h3{font-family:var(--mono);font-size:20px;margin:22px 0 0}
+/* Logos are dark-on-transparent artwork, so each sits on the same
+   clean white plate at the same height — fully legible and visually
+   equal, aspect preserved, nothing recoloured or distorted. */
+.logo-plate{background:#fff;border-radius:12px;height:112px;display:flex;align-items:center;justify-content:center;padding:16px 20px;overflow:hidden}
+.logo-plate img{object-fit:contain}
+/* Per-logo sizes compensate for each file's transparent padding so the
+   visible artwork lands at a similar scale on every plate. */
+.logo-thm{max-height:80px;max-width:92%}
+.logo-htb{height:104px;width:auto}
+.logo-rs{width:210px;max-width:none;height:auto;flex:none}
 .platform p{color:var(--muted);font-size:15px;line-height:1.65;margin:10px 0 0}
 .cred-row{display:grid;gap:14px;margin-top:14px}
 @media(min-width:860px){.cred-row{grid-template-columns:1fr 1fr}}

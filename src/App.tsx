@@ -42,7 +42,6 @@ const STACK = [
   "Prompt Engineering", "AI Security", "Cloud Security", "TryHackMe",
   "Hack The Box", "CTF", "Vercel", "GitHub", "Supabase", "GSAP",
 ];
-const SKILL_GROUPS = ["Security practice", "Building & AI"];
 
 /* ---------- background canvas: capped, throttled, static under reduced motion ---------- */
 function BgCanvas() {
@@ -491,21 +490,165 @@ export default function App() {
         });
         gsap.set("[data-reveal]", { y: 34 });
 
-        // skill bars + count-up (true existing levels only)
-        document.querySelectorAll<HTMLElement>(".skill-card").forEach((card) => {
-          const level = Number(card.dataset.level || 0);
-          const fill = card.querySelector(".skill-fill");
-          const pct = card.querySelector(".skill-pct-num");
-          const obj = { v: 0 };
-          gsap.timeline({
-            scrollTrigger: { trigger: card, start: "top 88%", once: true },
-          })
-            .to(fill, { scaleX: level / 100, duration: 1.15, ease: "power3.out" }, 0)
-            .to(obj, {
-              v: level, duration: 1.15, ease: "power3.out",
-              onUpdate: () => { if (pct) pct.textContent = String(Math.round(obj.v)); },
-            }, 0);
-        });
+        /* Skills orbit scene (Sentryon Capabilities mechanics, personal
+           adaptation): 8 Security Practice cards start in a ring around a
+           personal FF badge, scrub-morph into a 3D vertical cycling stack
+           (flat opaque centre card, edge-on neighbours, left 01/08 label
+           zone kept clear, dot jumps + progress), then settle into the
+           readable grid. One DOM set throughout; final % and bar fill are
+           in the DOM by default, so crawlers/no-JS never read 0%.
+           Transform/opacity only; only the active card is fully lit. */
+        const stage = document.querySelector<HTMLElement>(".orbit-stage");
+        if (stage) {
+          stage.classList.add("orbit-live");
+          const cards = gsap.utils.toArray<HTMLElement>(".orbit-card", stage);
+          const badge = stage.querySelector(".orbit-badge");
+          const ring = stage.querySelector(".orbit-ring");
+          const label = stage.querySelector<HTMLElement>(".orbit-label");
+          const countEl = stage.querySelector(".orbit-count");
+          const nameEl = stage.querySelector(".orbit-name");
+          const ui = stage.querySelector(".orbit-ui");
+          const dots = gsap.utils.toArray<HTMLElement>(".orbit-dot", stage);
+          const names = cards.map((c) => c.dataset.name || "");
+          const MORPH = 1.1, STEP = 0.62, SETTLE = 1.25;
+          const TOTAL = MORPH + 7 * STEP + SETTLE;
+
+          mm.add(
+            { desktop: "(min-width: 900px)", mobile: "(max-width: 899px)" },
+            (mmCtx) => {
+              const desktop = !!mmCtx.conditions?.desktop;
+              const cardW = cards[0].offsetWidth;
+              const cardH = cards[0].offsetHeight;
+              const cx = desktop ? 65 : 0; // ring/stack centre, right of label zone
+              const stackScale = desktop ? 1.12 : Math.min(1.55, 300 / cardW);
+              const cols = desktop ? 4 : 2;
+              const rows = Math.ceil(cards.length / cols);
+
+              const ringPos = (i: number) => {
+                const a = (-90 + i * 45) * (Math.PI / 180);
+                return {
+                  x: cx + Math.cos(a) * 340,
+                  y: Math.sin(a) * 240,
+                  rotation: Math.sin(a) * 10,
+                  rotationX: 0, scale: 0.78, opacity: 1,
+                };
+              };
+              const fanPos = (i: number) => {
+                const d = i;
+                return {
+                  x: 0, y: d * 26, rotation: d * 3.5,
+                  rotationX: Math.max(-42, d * -30),
+                  scale: stackScale * (1 - Math.min(d, 4) * 0.07),
+                  opacity: d === 0 ? 1 : d === 1 ? 0.55 : 0.16,
+                };
+              };
+              const stackPos = (i: number, k: number) => {
+                const d = i - k;
+                const ad = Math.abs(d);
+                return {
+                  x: cx,
+                  y: d * (desktop ? 52 : 58),
+                  rotation: 0,
+                  rotationX: Math.max(-46, Math.min(46, d * -38)),
+                  scale: stackScale * (1 - Math.min(ad, 4) * 0.06),
+                  opacity: ad === 0 ? 1 : ad === 1 ? 0.55 : 0.15,
+                };
+              };
+              const gridPos = (i: number) => {
+                const col = i % cols, row = Math.floor(i / cols);
+                return {
+                  x: (col - (cols - 1) / 2) * (cardW + 14),
+                  y: (row - (rows - 1) / 2) * (cardH + (desktop ? 64 : 14)),
+                  rotation: 0, rotationX: 0, scale: 1, opacity: 1,
+                };
+              };
+              const setZ = (k: number) =>
+                cards.forEach((c, i) => { c.style.zIndex = String(30 - Math.abs(i - k)); });
+
+              gsap.set(cards, { xPercent: -50, yPercent: -50, transformPerspective: 1100 });
+              cards.forEach((c, i) => gsap.set(c, desktop ? ringPos(i) : fanPos(i)));
+              if (desktop) cards.forEach((c, i) => {
+                c.style.zIndex = String(20 + Math.round(Math.sin((-90 + i * 45) * Math.PI / 180) * 5));
+              }); else setZ(0);
+              gsap.set([label, ui], { opacity: 0 });
+              gsap.set([badge, ring], { opacity: 1, scale: 1 });
+
+              let shown = -1;
+              const tl = gsap.timeline({
+                defaults: { ease: "power2.inOut" },
+                scrollTrigger: {
+                  trigger: stage,
+                  start: "top 96px",
+                  end: desktop ? "+=2700" : "+=2300",
+                  pin: true, scrub: 0.8, anticipatePin: 1,
+                  onUpdate: (self) => {
+                    const t = self.progress * TOTAL;
+                    const k = Math.max(0, Math.min(7, Math.round((t - MORPH) / STEP)));
+                    if (k !== shown) {
+                      shown = k;
+                      if (countEl) countEl.textContent = `0${k + 1} / 08`;
+                      if (nameEl) nameEl.textContent = names[k];
+                      dots.forEach((d, di) => d.classList.toggle("active", di === k));
+                    }
+                  },
+                },
+              });
+              // ring/fan -> stack (badge + ring fully gone by mid-morph)
+              cards.forEach((c, i) =>
+                tl.to(c, { ...stackPos(i, 0), duration: MORPH }, 0));
+              tl.call(setZ, [0], MORPH * 0.5)
+                .to([badge, ring], { opacity: 0, scale: 0.92, duration: MORPH * 0.5, ease: "power1.out" }, 0)
+                .to([label, ui], { opacity: 1, duration: 0.35, ease: "power1.out" }, MORPH * 0.55)
+                .to(".orbit-progress-fill", { scaleX: 1, duration: TOTAL, ease: "none" }, 0);
+              // cycle the stack, one flat centre card at a time
+              for (let k = 1; k < 8; k++) {
+                const at = MORPH + (k - 1) * STEP;
+                tl.call(setZ, [k], at + STEP * 0.5);
+                cards.forEach((c, i) =>
+                  tl.to(c, { ...stackPos(i, k), duration: STEP }, at));
+              }
+              // settle into the readable grid; label/UI leave
+              const settleAt = MORPH + 7 * STEP;
+              tl.call(setZ, [0], settleAt)
+                .to([label, ui], { opacity: 0, duration: 0.35, ease: "power1.out" }, settleAt)
+                // faint ring + badge return behind the settled grid so the
+                // tall stage reads as a designed frame, not dead space
+                .to(ring, { opacity: 0.16, scale: 1, duration: SETTLE, ease: "power2.out" }, settleAt)
+                .to(badge, { opacity: 0.1, scale: 1, duration: SETTLE, ease: "power2.out" }, settleAt);
+              cards.forEach((c, i) =>
+                tl.to(c, { ...gridPos(i), duration: SETTLE, ease: "power3.inOut" }, settleAt));
+              tl.to({}, { duration: 0.25 }); // dwell on the grid before release
+
+              // dot jumps: scroll to that card's stack moment
+              const st = tl.scrollTrigger!;
+              const jump = (k: number) => {
+                const p = (MORPH + k * STEP) / TOTAL;
+                const y = st.start + p * (st.end - st.start);
+                if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.1 });
+                else window.scrollTo({ top: y, behavior: "smooth" });
+              };
+              const dotHandlers = dots.map((d, k) => {
+                const fn = () => jump(k);
+                d.addEventListener("click", fn);
+                return [d, fn] as const;
+              });
+              return () => dotHandlers.forEach(([d, fn]) => d.removeEventListener("click", fn));
+            },
+          );
+
+          // Building & AI: 3-card fan scrubbing into its readable row
+          const fan = gsap.utils.toArray<HTMLElement>(".fan-card");
+          if (fan.length === 3) {
+            gsap.timeline({
+              scrollTrigger: {
+                trigger: ".fan-grid", start: "top 88%", end: "top 42%", scrub: 0.8,
+              },
+            })
+              .from(fan[0], { x: 130, y: 36, rotation: -7, opacity: 0.25, ease: "power2.out" }, 0)
+              .from(fan[1], { y: 54, scale: 0.94, opacity: 0.25, ease: "power2.out" }, 0)
+              .from(fan[2], { x: -130, y: 36, rotation: 7, opacity: 0.25, ease: "power2.out" }, 0);
+          }
+        }
 
         // gentle parallax on flagged blocks
         document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
@@ -515,25 +658,22 @@ export default function App() {
           });
         });
       } else {
+        // Reduced motion: static readable grid. Skill % and bar fill are
+        // final in the DOM already, nothing to set.
         gsap.set("[data-reveal]", { opacity: 1, y: 0 });
-        document.querySelectorAll<HTMLElement>(".skill-card").forEach((card) => {
-          const level = Number(card.dataset.level || 0);
-          const fill = card.querySelector<HTMLElement>(".skill-fill");
-          const pct = card.querySelector(".skill-pct-num");
-          if (fill) fill.style.transform = `scaleX(${level / 100})`;
-          if (pct) pct.textContent = String(level);
-        });
       }
 
-      // hero has no nav item: clear the pill while it is in view
+      // hero has no nav item: clear the pill while it is in view.
+      // Probe line sits in the upper third (32%) so the pill names the
+      // section actually dominant in view, not the one just entering.
       ScrollTrigger.create({
-        trigger: ".hero", start: "top 45%", end: "bottom 45%",
+        trigger: ".hero", start: "top 32%", end: "bottom 32%",
         onToggle: (self) => { if (self.isActive) setActive(""); },
       });
       // active nav section
       NAV.forEach(({ id }) => {
         ScrollTrigger.create({
-          trigger: `#${id}`, start: "top 45%", end: "bottom 45%",
+          trigger: `#${id}`, start: "top 32%", end: "bottom 32%",
           onToggle: (self) => { if (self.isActive) setActive(id); },
         });
       });
@@ -727,26 +867,73 @@ export default function App() {
                 portfolio. They move when the work proves they should.</p>
               <div className="rule" />
             </div>
-            {SKILL_GROUPS.map((group) => (
-              <div key={group} className="skill-group">
-                <div className="skill-group-head" data-reveal>
-                  <h3>{group}</h3>
-                  <span>{SKILLS.filter((s) => s.group === group).length} SKILLS</span>
+            {/* Security practice: ring -> cycling stack -> grid orbit scene.
+                Without JS / under reduced motion this is a plain readable
+                grid; the scene chrome only appears when JS arms it. */}
+            <div className="skill-group">
+              <div className="skill-group-head" data-reveal>
+                <h3>Security practice</h3>
+                <span>8 SKILLS</span>
+              </div>
+              <div className="orbit-stage">
+                <div className="orbit-ring" aria-hidden="true" />
+                <div className="orbit-badge" aria-hidden="true">
+                  <span className="orbit-badge-mark">FF</span>
+                  <b>SKILLS</b>
+                  <small>0XARISER · 08</small>
                 </div>
-                <div className="skills-grid">
-              {SKILLS.filter((s) => s.group === group).map((s) => (
-                <article key={s.name} className="skill-card" data-level={s.level} data-reveal>
-                  <div className="skill-top">
-                    <h3>{s.name}</h3>
-                    <span className="skill-pct"><span className="skill-pct-num">0</span>%</span>
+                <div className="orbit-label" aria-hidden="true">
+                  <span className="orbit-count">01 / 08</span>
+                  <span className="orbit-name">Burp Suite</span>
+                  <span className="orbit-label-sub">SECURITY PRACTICE</span>
+                </div>
+                {SKILLS.filter((s) => s.group === "Security practice").map((s) => (
+                  <article key={s.name} className="skill-card orbit-card" data-name={s.name}>
+                    <div className="skill-top">
+                      <h3>{s.name}</h3>
+                      <span className="skill-pct">{s.level}%</span>
+                    </div>
+                    <div className="skill-bar">
+                      <div className="skill-fill" style={{ transform: `scaleX(${s.level / 100})` }} />
+                    </div>
+                    <p className="skill-note">{s.note}</p>
+                  </article>
+                ))}
+                <div className="orbit-ui">
+                  <div className="orbit-dots">
+                    {SKILLS.filter((s) => s.group === "Security practice").map((s, i) => (
+                      <button key={s.name} type="button" className="orbit-dot"
+                        aria-label={`Show ${s.name}, skill ${i + 1} of 8`} />
+                    ))}
                   </div>
-                  <div className="skill-bar"><div className="skill-fill" /></div>
-                  <p className="skill-note">{s.note}</p>
-                </article>
-              ))}
+                  <div className="orbit-progress" aria-hidden="true">
+                    <div className="orbit-progress-fill" />
+                  </div>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* Building & AI: 3-card fan settling into its row */}
+            <div className="skill-group">
+              <div className="skill-group-head" data-reveal>
+                <h3>Building &amp; AI</h3>
+                <span>3 SKILLS</span>
+              </div>
+              <div className="skills-grid skills-grid-3 fan-grid">
+                {SKILLS.filter((s) => s.group === "Building & AI").map((s) => (
+                  <article key={s.name} className="skill-card fan-card">
+                    <div className="skill-top">
+                      <h3>{s.name}</h3>
+                      <span className="skill-pct">{s.level}%</span>
+                    </div>
+                    <div className="skill-bar">
+                      <div className="skill-fill" style={{ transform: `scaleX(${s.level / 100})` }} />
+                    </div>
+                    <p className="skill-note">{s.note}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -763,17 +950,17 @@ export default function App() {
             </div>
             <div className="platforms">
               <article className="platform" data-reveal>
-                <img src="/logos/tryhackme.png" alt="TryHackMe logo" loading="lazy" />
+                <div className="logo-plate"><img className="logo-thm" src="/logos/tryhackme.png" alt="TryHackMe logo" loading="lazy" /></div>
                 <h3>TryHackMe</h3>
                 <p>Active learner with multiple rooms completed.</p>
               </article>
               <article className="platform" data-reveal>
-                <img src="/logos/hackthebox.png" alt="Hack The Box logo" loading="lazy" />
+                <div className="logo-plate"><img className="logo-htb" src="/logos/hackthebox.png" alt="Hack The Box logo" loading="lazy" /></div>
                 <h3>Hack The Box</h3>
                 <p>Practicing penetration testing skills against real machines.</p>
               </article>
               <article className="platform" data-reveal>
-                <img src="/logos/researchsec.png" alt="ResearchSec logo" loading="lazy" />
+                <div className="logo-plate"><img className="logo-rs" src="/logos/researchsec.png" alt="ResearchSec logo" loading="lazy" /></div>
                 <h3>ResearchSec</h3>
                 <p>Ambassador contributing to a research-driven cybersecurity community.</p>
               </article>
@@ -814,30 +1001,29 @@ export default function App() {
               <div className="rule" />
             </div>
 
-            <article className="flagship" data-reveal>
-              <div className="flagship-head">
-                <img className="flagship-shield" src="/sentryon-shield.svg" alt="Sentryon shield logo" loading="lazy" />
-                <span className="tag">Founder &amp; builder</span>
-              </div>
-              <h3>Sentryon</h3>
-              <p>
-                The cybersecurity company I founded. I built its platform and site and
-                lead its security work, from offensive testing to detection and
-                response. It is my biggest build so far, and one part of the work on
-                this page.
-              </p>
-              <div className="chips"><span>Cybersecurity</span><span>Web platform</span><span>Founder</span></div>
-              <div className="flagship-actions">
-                <a className="btn btn-red" href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
-                  WWW.SENTRYON.CV <ArrowUpRight size={15} />
-                </a>
-                <a className="btn btn-ghost" href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">
-                  FOUNDER PAGE <ArrowUpRight size={15} />
-                </a>
-              </div>
-            </article>
-
             <div className="projects-grid">
+              <article className="project-card sentryon-card" data-reveal>
+                <div className="project-head">
+                  <img className="sentryon-shield" src="/sentryon-shield.svg" alt="Sentryon shield logo" loading="lazy" />
+                  <span className="tag">Founder &amp; builder</span>
+                </div>
+                <h3>Sentryon</h3>
+                <p>
+                  The cybersecurity company I founded. I built its platform and site and
+                  lead its security work, from offensive testing to detection and
+                  response. It is my biggest build so far, and one part of the work on
+                  this page.
+                </p>
+                <div className="chips"><span>Cybersecurity</span><span>Web platform</span><span>Founder</span></div>
+                <div className="project-links">
+                  <a href="https://www.sentryon.cv" target="_blank" rel="noreferrer">
+                    WWW.SENTRYON.CV <ArrowUpRight size={13} />
+                  </a>
+                  <a href="https://www.sentryon.cv/founder" target="_blank" rel="noreferrer">
+                    FOUNDER PAGE <ArrowUpRight size={13} />
+                  </a>
+                </div>
+              </article>
               <article className="project-card" data-reveal>
                 <span className="tag">Live</span>
                 <h3>This portfolio</h3>
