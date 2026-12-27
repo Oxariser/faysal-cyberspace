@@ -145,7 +145,7 @@ section{padding:88px 0;position:relative}
 .id-foot{display:flex;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted);position:relative}
 
 /* Skills */
-.skill-group{margin-top:40px}
+.skill-group{margin-top:28px}
 .skill-group:first-of-type{margin-top:0}
 .skill-group-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px}
 .skill-group-head h3{font-family:var(--mono);font-size:14px;letter-spacing:.24em;text-transform:uppercase;margin:0;color:#fff}
@@ -184,6 +184,9 @@ section{padding:88px 0;position:relative}
 .orbit-ring,.orbit-badge,.orbit-label,.orbit-ui{display:none}
 .orbit-stage.orbit-live{position:relative;display:block;height:clamp(640px,calc(100svh - 96px),780px);overflow:clip}
 @media(min-width:900px){.orbit-stage.orbit-live{height:clamp(600px,calc(100svh - 104px),880px)}}
+/* Spotlight gradient off inside the orbit scene: its translucent red
+   fill made the morph centre card read as see-through. Border hover stays. */
+.orbit-live .orbit-card::before{opacity:0!important}
 .orbit-live .orbit-card{position:absolute;left:50%;top:50%;width:calc((100% - 14px)/2);will-change:transform;background:#0c0c0e;backface-visibility:hidden}
 @media(min-width:900px){.orbit-live .orbit-card{width:272px}}
 .orbit-live .orbit-ring{display:block;position:absolute;left:calc(50% + 65px);top:50%;width:670px;height:470px;transform:translate(-50%,-50%);border:1.5px dashed rgba(237,28,64,.35);border-radius:50%;pointer-events:none}
@@ -196,7 +199,7 @@ section{padding:88px 0;position:relative}
 .orbit-badge small{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--muted)}
 /* Left label zone — cards never enter it on desktop (ring/stack centre
    is offset right); on mobile it becomes a top row above the stack. */
-.orbit-live .orbit-label{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;top:50%;transform:translateY(-50%);width:190px;z-index:40;pointer-events:none}
+.orbit-live .orbit-label{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;top:calc(50% - 84px);transform:translateY(-50%);width:190px;z-index:40;pointer-events:none}
 @media(max-width:899px){
   .orbit-live .orbit-label{left:0;right:0;top:6px;transform:none;width:auto;flex-direction:row;align-items:baseline;gap:14px}
   .orbit-label-sub{display:none}

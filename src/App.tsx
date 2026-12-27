@@ -518,7 +518,7 @@ export default function App() {
           // through the card beneath it during the morph/stack.
           const dimFor = (d: number) => {
             const ad = Math.abs(d);
-            return ad === 0 ? 0 : ad === 1 ? 0.62 : 0.9;
+            return ad === 0 ? 0 : ad === 1 ? 0.85 : 0.97;
           };
 
           mm.add(
@@ -528,6 +528,10 @@ export default function App() {
               const cardW = cards[0].offsetWidth;
               const cardH = cards[0].offsetHeight;
               const cx = desktop ? 65 : 0; // ring/stack centre, right of label zone
+              // Stack/grid sit above stage centre (optical centre of the
+              // pinned viewport); ring keeps its verified centred frame.
+              const stackY = desktop ? -84 : -52;
+              const gridY = desktop ? -56 : -36;
               const stackScale = desktop ? 1.12 : Math.min(1.55, 300 / cardW);
               const cols = desktop ? 4 : 2;
               const rows = Math.ceil(cards.length / cols);
@@ -543,7 +547,7 @@ export default function App() {
                   x: cx + Math.cos(a) * 340,
                   y: Math.sin(a) * 240,
                   rotation: Math.sin(a) * 10,
-                  rotationX: 0, scale: 0.78, opacity: 1,
+                  rotationX: 0, scale: 0.78,
                 };
               };
               const stackPos = (i: number, k: number) => {
@@ -552,11 +556,10 @@ export default function App() {
                 const sgn = Math.sign(d);
                 return {
                   x: cx,
-                  y: sgn * (stackGap + Math.max(0, ad - 1) * 24),
+                  y: stackY + sgn * (stackGap + Math.max(0, ad - 1) * 24),
                   rotation: 0,
                   rotationX: sgn * -(ad <= 1 ? 52 : 58),
                   scale: stackScale * (ad === 0 ? 1 : ad === 1 ? 0.94 : 0.88),
-                  opacity: 1,
                 };
               };
               const fanPos = (i: number) => ({
@@ -567,8 +570,8 @@ export default function App() {
                 const col = i % cols, row = Math.floor(i / cols);
                 return {
                   x: (col - (cols - 1) / 2) * (cardW * gridScale + 14),
-                  y: (row - (rows - 1) / 2) * (cardH * gridScale + (desktop ? 20 : 14)),
-                  rotation: 0, rotationX: 0, scale: gridScale, opacity: 1,
+                  y: gridY + (row - (rows - 1) / 2) * (cardH * gridScale + (desktop ? 20 : 14)),
+                  rotation: 0, rotationX: 0, scale: gridScale,
                 };
               };
               const setZ = (k: number) =>
@@ -610,6 +613,18 @@ export default function App() {
               // badge + ring fully gone by mid-morph
               cards.forEach((c, i) =>
                 tl.to(c, { ...stackPos(i, 0), duration: MORPH }, 0));
+              // Decisive anti-pile staging: non-centre cards fade OUT in
+              // the first 28% of the morph (while still near their ring
+              // slots, before any overlap), stay invisible through the
+              // convergence, and fade back in only in the last 22% as
+              // near-black edge-on stack slivers behind the opaque centre
+              // card. No scroll position shows two readable texts
+              // overlapping; scrub reverse is symmetric.
+              cards.forEach((c, i) => {
+                if (i === 0) return;
+                tl.to(c, { opacity: 0, duration: MORPH * 0.28, ease: "power1.out" }, 0)
+                  .to(c, { opacity: 1, duration: MORPH * 0.22, ease: "power1.inOut" }, MORPH * 0.78);
+              });
               dims.forEach((dm, i) => {
                 if (dm) tl.to(dm, { opacity: dimFor(i), duration: MORPH * 0.45, ease: "power1.out" }, 0);
               });
@@ -632,7 +647,7 @@ export default function App() {
               tl.to([badge, ring], { opacity: 0, duration: 0.2, ease: "power1.out" }, settleAt)
                 .to([label, ui], { opacity: 0, duration: 0.32, ease: "power1.out" }, settleAt + 0.42);
               dims.forEach((dm) => {
-                if (dm) tl.to(dm, { opacity: 0, duration: SETTLE * 0.7, ease: "power1.out" }, settleAt);
+                if (dm) tl.to(dm, { opacity: 0, duration: SETTLE * 0.55, ease: "power1.out" }, settleAt + SETTLE * 0.4);
               });
               cards.forEach((c, i) =>
                 tl.to(c, { ...gridPos(i), duration: SETTLE, ease: "power3.inOut" }, settleAt));
@@ -663,13 +678,13 @@ export default function App() {
             gsap.set(fan[1], { zIndex: 2 });
             gsap.timeline({
               scrollTrigger: {
-                trigger: ".fan-grid", start: "top 94%", end: "top 52%", scrub: 0.8,
+                trigger: ".fan-grid", start: "top 96%", end: "top 40%", scrub: 0.8,
               },
             })
               .from(fan[0], { x: () => (window.innerWidth >= 700 ? 84 : 0), y: 30, rotation: -5, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
               .from(fan[1], { y: 46, scale: 0.95, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
               .from(fan[2], { x: () => (window.innerWidth >= 700 ? -84 : 0), y: 30, rotation: 5, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
-              .to({}, { duration: 0.45 }); // dwell flat before Platforms
+              .to({}, { duration: 0.7 }); // longer flat dwell before Platforms
           }
         }
 
