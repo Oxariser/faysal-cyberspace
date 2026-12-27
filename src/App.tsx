@@ -221,7 +221,7 @@ function IdCard() {
       <div ref={ref} className="id-card">
         <div className="id-glare" aria-hidden="true" />
         <div className="id-top">
-          <span className="id-mark" aria-hidden="true">FF</span>
+          <img className="id-mark" src="/ff-logo.svg" alt="Fahim Faysal FF logo" />
           <span>PERSONAL CV</span>
         </div>
         <img className="id-photo" src="/fahim-portrait.svg" alt="Fahim Faysal" loading="lazy" />
@@ -510,8 +510,16 @@ export default function App() {
           const ui = stage.querySelector(".orbit-ui");
           const dots = gsap.utils.toArray<HTMLElement>(".orbit-dot", stage);
           const names = cards.map((c) => c.dataset.name || "");
-          const MORPH = 1.1, STEP = 0.62, SETTLE = 1.25;
-          const TOTAL = MORPH + 7 * STEP + SETTLE;
+          const dims = cards.map((c) => c.querySelector<HTMLElement>(".skill-dim"));
+          const MORPH = 1.1, STEP = 0.62, SETTLE = 1.25, DWELL = 0.35;
+          const TOTAL = MORPH + 7 * STEP + SETTLE + DWELL;
+          // Neighbours dim via a black overlay INSIDE an opaque card, never
+          // via card opacity: a translucent card lets its own text ghost
+          // through the card beneath it during the morph/stack.
+          const dimFor = (d: number) => {
+            const ad = Math.abs(d);
+            return ad === 0 ? 0 : ad === 1 ? 0.62 : 0.9;
+          };
 
           mm.add(
             { desktop: "(min-width: 900px)", mobile: "(max-width: 899px)" },
@@ -523,6 +531,11 @@ export default function App() {
               const stackScale = desktop ? 1.12 : Math.min(1.55, 300 / cardW);
               const cols = desktop ? 4 : 2;
               const rows = Math.ceil(cards.length / cols);
+              // Neighbour offset solved from card height so only a ~10px
+              // edge-on sliver shows past the centre card at settled frames
+              // (no neighbour text crossing the centre card's bounds).
+              const halfCentre = (cardH / 2) * stackScale;
+              const stackGap = 10 + halfCentre * (1 - 0.94 * Math.cos(52 * Math.PI / 180));
 
               const ringPos = (i: number) => {
                 const a = (-90 + i * 45) * (Math.PI / 180);
@@ -533,33 +546,29 @@ export default function App() {
                   rotationX: 0, scale: 0.78, opacity: 1,
                 };
               };
-              const fanPos = (i: number) => {
-                const d = i;
-                return {
-                  x: 0, y: d * 26, rotation: d * 3.5,
-                  rotationX: Math.max(-42, d * -30),
-                  scale: stackScale * (1 - Math.min(d, 4) * 0.07),
-                  opacity: d === 0 ? 1 : d === 1 ? 0.55 : 0.16,
-                };
-              };
               const stackPos = (i: number, k: number) => {
                 const d = i - k;
                 const ad = Math.abs(d);
+                const sgn = Math.sign(d);
                 return {
                   x: cx,
-                  y: d * (desktop ? 52 : 58),
+                  y: sgn * (stackGap + Math.max(0, ad - 1) * 24),
                   rotation: 0,
-                  rotationX: Math.max(-46, Math.min(46, d * -38)),
-                  scale: stackScale * (1 - Math.min(ad, 4) * 0.06),
-                  opacity: ad === 0 ? 1 : ad === 1 ? 0.55 : 0.15,
+                  rotationX: sgn * -(ad <= 1 ? 52 : 58),
+                  scale: stackScale * (ad === 0 ? 1 : ad === 1 ? 0.94 : 0.88),
+                  opacity: 1,
                 };
               };
+              const fanPos = (i: number) => ({
+                ...stackPos(i, 0), rotation: Math.min(i, 3) * 2.5,
+              });
+              const gridScale = desktop ? 1 : 0.94;
               const gridPos = (i: number) => {
                 const col = i % cols, row = Math.floor(i / cols);
                 return {
-                  x: (col - (cols - 1) / 2) * (cardW + 14),
-                  y: (row - (rows - 1) / 2) * (cardH + (desktop ? 64 : 14)),
-                  rotation: 0, rotationX: 0, scale: 1, opacity: 1,
+                  x: (col - (cols - 1) / 2) * (cardW * gridScale + 14),
+                  y: (row - (rows - 1) / 2) * (cardH * gridScale + (desktop ? 20 : 14)),
+                  rotation: 0, rotationX: 0, scale: gridScale, opacity: 1,
                 };
               };
               const setZ = (k: number) =>
@@ -567,57 +576,67 @@ export default function App() {
 
               gsap.set(cards, { xPercent: -50, yPercent: -50, transformPerspective: 1100 });
               cards.forEach((c, i) => gsap.set(c, desktop ? ringPos(i) : fanPos(i)));
-              if (desktop) cards.forEach((c, i) => {
-                c.style.zIndex = String(20 + Math.round(Math.sin((-90 + i * 45) * Math.PI / 180) * 5));
-              }); else setZ(0);
+              dims.forEach((dm, i) => { if (dm) gsap.set(dm, { opacity: desktop ? 0 : dimFor(i) }); });
+              setZ(0); // centre card on top from the first morph frame
               gsap.set([label, ui], { opacity: 0 });
               gsap.set([badge, ring], { opacity: 1, scale: 1 });
 
+              // Label/dots/z-order sync to the timeline playhead (not raw
+              // scroll progress), so scrub catch-up never leaves the label
+              // naming a different card than the one centred, either way.
               let shown = -1;
+              const syncLabel = (t: number) => {
+                const k = Math.max(0, Math.min(7, Math.round((t - MORPH) / STEP)));
+                if (k === shown) return;
+                shown = k;
+                if (countEl) countEl.textContent = `0${k + 1} / 08`;
+                if (nameEl) nameEl.textContent = names[k];
+                dots.forEach((d, di) => d.classList.toggle("active", di === k));
+                setZ(k);
+              };
               const tl = gsap.timeline({
                 defaults: { ease: "power2.inOut" },
+                onUpdate: () => syncLabel(tl.time()),
                 scrollTrigger: {
                   trigger: stage,
                   start: "top 96px",
                   end: desktop ? "+=2700" : "+=2300",
                   pin: true, scrub: 0.8, anticipatePin: 1,
-                  onUpdate: (self) => {
-                    const t = self.progress * TOTAL;
-                    const k = Math.max(0, Math.min(7, Math.round((t - MORPH) / STEP)));
-                    if (k !== shown) {
-                      shown = k;
-                      if (countEl) countEl.textContent = `0${k + 1} / 08`;
-                      if (nameEl) nameEl.textContent = names[k];
-                      dots.forEach((d, di) => d.classList.toggle("active", di === k));
-                    }
-                  },
                 },
               });
-              // ring/fan -> stack (badge + ring fully gone by mid-morph)
+              syncLabel(0);
+              // ring/fan -> stack: non-centre cards dim fast (first 45% of
+              // the morph) while positions converge as an opaque deck;
+              // badge + ring fully gone by mid-morph
               cards.forEach((c, i) =>
                 tl.to(c, { ...stackPos(i, 0), duration: MORPH }, 0));
-              tl.call(setZ, [0], MORPH * 0.5)
-                .to([badge, ring], { opacity: 0, scale: 0.92, duration: MORPH * 0.5, ease: "power1.out" }, 0)
+              dims.forEach((dm, i) => {
+                if (dm) tl.to(dm, { opacity: dimFor(i), duration: MORPH * 0.45, ease: "power1.out" }, 0);
+              });
+              tl.to([badge, ring], { opacity: 0, scale: 0.92, duration: MORPH * 0.5, ease: "power1.out" }, 0)
                 .to([label, ui], { opacity: 1, duration: 0.35, ease: "power1.out" }, MORPH * 0.55)
-                .to(".orbit-progress-fill", { scaleX: 1, duration: TOTAL, ease: "none" }, 0);
-              // cycle the stack, one flat centre card at a time
+                .to(".orbit-progress-fill", { scaleX: 1, duration: TOTAL - DWELL, ease: "none" }, 0);
+              // cycle the stack, one flat opaque centre card at a time
               for (let k = 1; k < 8; k++) {
                 const at = MORPH + (k - 1) * STEP;
-                tl.call(setZ, [k], at + STEP * 0.5);
                 cards.forEach((c, i) =>
                   tl.to(c, { ...stackPos(i, k), duration: STEP }, at));
+                dims.forEach((dm, i) => {
+                  if (dm) tl.to(dm, { opacity: dimFor(i - k), duration: STEP }, at);
+                });
               }
-              // settle into the readable grid; label/UI leave
+              // settle into the readable grid: dims clear, badge/ring stay
+              // gone (no ghost behind the grid), label/UI leave late enough
+              // that 08/08 reads at full contrast while it is centred
               const settleAt = MORPH + 7 * STEP;
-              tl.call(setZ, [0], settleAt)
-                .to([label, ui], { opacity: 0, duration: 0.35, ease: "power1.out" }, settleAt)
-                // faint ring + badge return behind the settled grid so the
-                // tall stage reads as a designed frame, not dead space
-                .to(ring, { opacity: 0.16, scale: 1, duration: SETTLE, ease: "power2.out" }, settleAt)
-                .to(badge, { opacity: 0.1, scale: 1, duration: SETTLE, ease: "power2.out" }, settleAt);
+              tl.to([badge, ring], { opacity: 0, duration: 0.2, ease: "power1.out" }, settleAt)
+                .to([label, ui], { opacity: 0, duration: 0.32, ease: "power1.out" }, settleAt + 0.42);
+              dims.forEach((dm) => {
+                if (dm) tl.to(dm, { opacity: 0, duration: SETTLE * 0.7, ease: "power1.out" }, settleAt);
+              });
               cards.forEach((c, i) =>
                 tl.to(c, { ...gridPos(i), duration: SETTLE, ease: "power3.inOut" }, settleAt));
-              tl.to({}, { duration: 0.25 }); // dwell on the grid before release
+              tl.to({}, { duration: DWELL }); // dwell on the grid before release
 
               // dot jumps: scroll to that card's stack moment
               const st = tl.scrollTrigger!;
@@ -636,17 +655,21 @@ export default function App() {
             },
           );
 
-          // Building & AI: 3-card fan scrubbing into its readable row
+          // Building & AI: 3-card fan settling into its readable row.
+          // Trigger window ends high (top 52%) with a dwell tail, so the
+          // row is flat and readable well before Platforms enters.
           const fan = gsap.utils.toArray<HTMLElement>(".fan-card");
           if (fan.length === 3) {
+            gsap.set(fan[1], { zIndex: 2 });
             gsap.timeline({
               scrollTrigger: {
-                trigger: ".fan-grid", start: "top 88%", end: "top 42%", scrub: 0.8,
+                trigger: ".fan-grid", start: "top 94%", end: "top 52%", scrub: 0.8,
               },
             })
-              .from(fan[0], { x: 130, y: 36, rotation: -7, opacity: 0.25, ease: "power2.out" }, 0)
-              .from(fan[1], { y: 54, scale: 0.94, opacity: 0.25, ease: "power2.out" }, 0)
-              .from(fan[2], { x: -130, y: 36, rotation: 7, opacity: 0.25, ease: "power2.out" }, 0);
+              .from(fan[0], { x: () => (window.innerWidth >= 700 ? 84 : 0), y: 30, rotation: -5, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
+              .from(fan[1], { y: 46, scale: 0.95, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
+              .from(fan[2], { x: () => (window.innerWidth >= 700 ? -84 : 0), y: 30, rotation: 5, opacity: 0.5, duration: 1, ease: "power2.out" }, 0)
+              .to({}, { duration: 0.45 }); // dwell flat before Platforms
           }
         }
 
@@ -718,7 +741,7 @@ export default function App() {
         <div className="wrap">
           <div className="nav-inner">
             <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); goTo("top"); }}>
-              <span className="brand-mark" aria-hidden="true">FF</span>
+              <img className="brand-mark" src="/ff-logo.svg" alt="Fahim Faysal FF logo" />
               <span>0XARISER<small>FAHIM FAYSAL</small></span>
             </a>
             <nav className="nav-links" ref={linksRef} aria-label="Sections">
@@ -878,7 +901,7 @@ export default function App() {
               <div className="orbit-stage">
                 <div className="orbit-ring" aria-hidden="true" />
                 <div className="orbit-badge" aria-hidden="true">
-                  <span className="orbit-badge-mark">FF</span>
+                  <img className="orbit-badge-mark" src="/ff-logo.svg" alt="" />
                   <b>SKILLS</b>
                   <small>0XARISER · 08</small>
                 </div>
@@ -897,6 +920,7 @@ export default function App() {
                       <div className="skill-fill" style={{ transform: `scaleX(${s.level / 100})` }} />
                     </div>
                     <p className="skill-note">{s.note}</p>
+                    <span className="skill-dim" aria-hidden="true" />
                   </article>
                 ))}
                 <div className="orbit-ui">
@@ -1112,7 +1136,7 @@ export default function App() {
       <footer>
         <div className="wrap foot">
           <div className="foot-brand">
-            <span className="brand-mark" aria-hidden="true">FF</span>
+            <img className="brand-mark" src="/ff-logo.svg" alt="Fahim Faysal FF logo" />
             <span>FAHIM FAYSAL — 0XARISER</span>
           </div>
           <small>
