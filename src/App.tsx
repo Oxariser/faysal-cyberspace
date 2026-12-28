@@ -376,6 +376,9 @@ export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
+  const hoverPillRef = useRef<HTMLSpanElement>(null);
+  const hoverOnRef = useRef(false);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
   const linksRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -388,6 +391,65 @@ export default function App() {
     gsap.to(pill, {
       x: a.offsetLeft, width: a.offsetWidth, opacity: 1,
       duration: REDUCED() ? 0 : 0.55, ease: "power3.out",
+    });
+  };
+
+  // Hover pill: glides between nav items following the pointer/focus,
+  // stretching slightly in the direction of travel (liquid morph). Distinct
+  // from the solid scroll-active pill; hovering the active item intensifies
+  // that pill instead of stacking a second one. Transform/opacity only,
+  // rects measured on enter (offsetLeft/Width), never per frame.
+  const hoverTo = (id: string, el: HTMLElement) => {
+    const hp = hoverPillRef.current, pill = pillRef.current;
+    if (!hp) return;
+    if (id === active) {
+      gsap.to(hp, { opacity: 0, scale: 0.92, duration: 0.18, overwrite: "auto" });
+      pill?.classList.add("pill-hot");
+      return;
+    }
+    pill?.classList.remove("pill-hot");
+    const x = el.offsetLeft, width = el.offsetWidth;
+    if (REDUCED() || !hoverOnRef.current) {
+      gsap.set(hp, { x, width, scaleX: 1, scale: 1 });
+      gsap.to(hp, { opacity: 1, duration: REDUCED() ? 0 : 0.22, overwrite: "auto" });
+    } else {
+      const dx = x - (gsap.getProperty(hp, "x") as number);
+      const stretch = Math.min(Math.abs(dx) / 260, 0.38);
+      gsap.timeline({ defaults: { overwrite: "auto" } })
+        .to(hp, {
+          x, width, opacity: 1, scale: 1, scaleX: 1 + stretch,
+          transformOrigin: dx >= 0 ? "0% 50%" : "100% 50%",
+          duration: 0.34, ease: "power3.out",
+        })
+        .to(hp, { scaleX: 1, duration: 0.42, ease: "elastic.out(1, 0.55)" }, "-=0.12");
+    }
+    hoverOnRef.current = true;
+  };
+  const hoverOff = () => {
+    hoverOnRef.current = false;
+    pillRef.current?.classList.remove("pill-hot");
+    const hp = hoverPillRef.current;
+    if (hp) gsap.to(hp, {
+      opacity: 0, scale: 0.92, duration: REDUCED() ? 0 : 0.2,
+      ease: "power2.in", overwrite: "auto",
+    });
+  };
+  // CONTACT ME magnet: subtle spring pull toward pointer (fine pointer only,
+  // gated in the handler), snaps back on leave. React Bits Magnet pattern,
+  // own implementation, no new dependency.
+  const ctaMagnet = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    const el = ctaRef.current;
+    if (!el || REDUCED() || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+    const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    gsap.to(el, { x: dx * 10, y: dy * 7, duration: 0.4, ease: "power3.out", overwrite: "auto" });
+  };
+  const ctaRelease = () => {
+    const el = ctaRef.current;
+    if (el) gsap.to(el, {
+      x: 0, y: 0, duration: REDUCED() ? 0 : 0.55, ease: "elastic.out(1, 0.45)",
+      overwrite: "auto", clearProps: "transform",
     });
   };
 
@@ -413,9 +475,9 @@ export default function App() {
       .set(blob, { visibility: "hidden" });
   };
 
-  useEffect(() => { movePill(active); }, [active]);
+  useEffect(() => { pillRef.current?.classList.remove("pill-hot"); movePill(active); }, [active]);
   useEffect(() => {
-    const onResize = () => movePill(active);
+    const onResize = () => { hoverOff(); movePill(active); };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -759,18 +821,26 @@ export default function App() {
               <img className="brand-mark" src="/ff-logo.svg" alt="Fahim Faysal FF logo" />
               <span>0XARISER<small>FAHIM FAYSAL</small></span>
             </a>
-            <nav className="nav-links" ref={linksRef} aria-label="Sections">
+            <nav className="nav-links" ref={linksRef} aria-label="Sections"
+              onPointerLeave={hoverOff}>
               <span ref={pillRef} className="nav-pill" aria-hidden="true" style={{ opacity: 0 }} />
+              <span ref={hoverPillRef} className="nav-hover-pill" aria-hidden="true" style={{ opacity: 0 }} />
               {NAV.map((n) => (
                 <a key={n.id} data-id={n.id} href={`#${n.id}`}
                   className={active === n.id ? "active" : ""}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") hoverTo(n.id, e.currentTarget); }}
+                  onFocus={(e) => hoverTo(n.id, e.currentTarget)}
+                  onBlur={hoverOff}
                   onClick={(e) => { e.preventDefault(); goTo(n.id); }}>
-                  {n.label}
+                  <span className="nav-label">{n.label}</span>
                 </a>
               ))}
             </nav>
-            <a className="btn btn-red nav-cta" href="#contact" onClick={(e) => { e.preventDefault(); goTo("contact"); }}>
-              CONTACT ME <ArrowUpRight size={14} />
+            <a ref={ctaRef} className="btn btn-red nav-cta" href="#contact"
+              onPointerMove={ctaMagnet} onPointerLeave={ctaRelease}
+              onClick={(e) => { e.preventDefault(); goTo("contact"); }}>
+              <span className="cta-shine" aria-hidden="true" />
+              CONTACT ME <span className="cta-arrow"><ArrowUpRight size={14} /></span>
             </a>
             <button className="menu-btn" aria-label="Open menu" aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}>

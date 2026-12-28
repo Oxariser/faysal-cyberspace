@@ -51,17 +51,55 @@ html.hud-cursor select{cursor:auto!important}
 .brand small{display:block;font-weight:500;color:var(--muted);letter-spacing:.18em;font-size:9px}
 .nav-links{position:relative;display:none;margin-left:auto;align-items:center}
 @media(min-width:900px){.nav-links{display:flex}}
-.nav-pill{position:absolute;top:0;left:0;height:100%;background:var(--red);border-radius:999px;z-index:0;will-change:transform}
-.nav-links a{position:relative;z-index:1;padding:8px 14px;border-radius:999px;text-decoration:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--muted);transition:color .25s}
-.nav-links a:hover{color:#fff}
+.nav-pill{position:absolute;top:0;left:0;height:100%;background:var(--red);border-radius:999px;z-index:0;will-change:transform;transition:box-shadow .25s}
+.nav-pill.pill-hot{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 22px rgba(237,28,64,.75)}
+/* Hover pill: red outline + soft glow, glides between items (GSAP x/width/
+   scaleX stretch). Distinct from the solid scroll-active pill. */
+.nav-hover-pill{position:absolute;top:0;left:0;height:100%;border-radius:999px;z-index:0;pointer-events:none;will-change:transform,opacity;background:rgba(237,28,64,.10);box-shadow:inset 0 0 0 1px rgba(237,28,64,.85),0 0 18px rgba(237,28,64,.45)}
+.nav-links a{position:relative;z-index:1;padding:8px 14px;border-radius:999px;text-decoration:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--muted);transition:color .25s;overflow:hidden}
+.nav-links a .nav-label{display:inline-block;transition:transform .3s var(--ease)}
+/* HUD bracket ticks + scanline sweep, transform/opacity only, no layout shift */
+.nav-links a::before,.nav-links a::after{content:"";position:absolute;top:50%;width:5px;height:9px;margin-top:-4.5px;border:1.5px solid var(--red);opacity:0;transition:opacity .22s,transform .3s var(--ease);pointer-events:none}
+.nav-links a::before{left:5px;border-right:none;transform:translateX(4px)}
+.nav-links a::after{right:5px;border-left:none;transform:translateX(-4px)}
+.nav-links a .nav-label::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:transform .38s var(--ease),opacity .2s;pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+  .nav-links a:hover{color:#fff}
+  .nav-links a:hover .nav-label{transform:translateY(-1px) scale(1.05)}
+  .nav-links a:hover::before,.nav-links a:hover::after{opacity:1;transform:translateX(0)}
+  .nav-links a:hover .nav-label::after{transform:scaleX(1);opacity:1}
+}
+.nav-links a:focus-visible{color:#fff;outline:none}
+.nav-links a:focus-visible .nav-label{transform:translateY(-1px) scale(1.05)}
+.nav-links a:focus-visible::before,.nav-links a:focus-visible::after{opacity:1;transform:translateX(0)}
+.nav-links a:focus-visible .nav-label::after{transform:scaleX(1);opacity:1}
 .nav-links a.active{color:#fff}
-.nav-cta{margin-left:auto;display:none}
+.nav-links a:active .nav-label{transform:scale(.94)}
+.nav-cta{margin-left:auto;display:none;position:relative;overflow:hidden;will-change:transform;transition:background .3s,box-shadow .3s}
 @media(min-width:900px){.nav-cta{display:inline-flex;margin-left:10px}}
+.nav-cta .cta-arrow{display:inline-flex;transition:transform .3s var(--ease)}
+.nav-cta .cta-shine{position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+  .nav-cta:hover{transform:none;box-shadow:0 6px 26px rgba(237,28,64,.5)}
+  .nav-cta:hover .cta-arrow{transform:translate(3px,-3px)}
+  .nav-cta:hover .cta-shine{animation:cta-shine .65s var(--ease)}
+}
+@keyframes cta-shine{to{left:125%}}
+.nav-cta:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){
+  .nav-links a .nav-label,.nav-links a::before,.nav-links a::after,.nav-links a .nav-label::after,.nav-cta .cta-arrow{transition:none}
+  .nav-links a:hover .nav-label,.nav-links a:focus-visible .nav-label{transform:none}
+  .nav-cta:hover .cta-shine{animation:none}
+  .nav-cta:active{transform:none}
+}
 .menu-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#fff}
 @media(min-width:900px){.menu-btn{display:none}}
 .mobile-menu{position:fixed;inset:0;z-index:105;background:rgba(5,5,5,.97);display:flex;flex-direction:column;padding:96px 28px 40px;overflow-y:auto;overscroll-behavior:contain}
 .mobile-menu a{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.04em;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .mobile-menu a span{font-size:11px;color:var(--red);letter-spacing:.2em}
+.mobile-menu a{transition:transform .18s var(--ease),color .18s}
+.mobile-menu a:active{transform:scale(.98);color:var(--red)}
+@media(prefers-reduced-motion:reduce){.mobile-menu a{transition:none}.mobile-menu a:active{transform:none}}
 .mobile-close{position:absolute;top:22px;right:24px;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 
 .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 22px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.14em;text-decoration:none;border:1px solid transparent;transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s;min-height:44px}
