@@ -4,7 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import emailjs from "@emailjs/browser";
 import {
-  ArrowUpRight, Award, Facebook, Github, Linkedin, Mail, Menu, Send,
+  ArrowUpRight, Award, BadgeCheck, Facebook, Github, Linkedin, Mail, Menu, Send,
   ShieldCheck, X,
 } from "lucide-react";
 
@@ -956,7 +956,7 @@ export default function App() {
                   <div><dt>Focus</dt><dd>Cybersecurity · Web development</dd></div>
                   <div><dt>Trains on</dt><dd>TryHackMe · Hack The Box · CTF</dd></div>
                   <div><dt>Community</dt><dd>ResearchSec · Secure Byte Ambassador</dd></div>
-                  <div><dt>Certification</dt><dd>CSCI — 2-month cybersecurity internship</dd></div>
+                  <div><dt>Certifications</dt><dd>CSCI — 2-month cybersecurity internship · HackerRank Frontend Developer (React)</dd></div>
                   <div><dt>Also</dt><dd>Founder, <a href="https://www.sentryon.cv" target="_blank" rel="noreferrer">Sentryon ↗</a></dd></div>
                 </dl>
               </div>
@@ -1054,7 +1054,7 @@ export default function App() {
               <h2>Where I <span className="red">train and contribute</span></h2>
               <p>Hands-on practice is where my security skills come from. These are the
                 platforms I train on, the communities I contribute to, and the
-                certification behind them.</p>
+                certifications behind them.</p>
               <div className="rule" />
             </div>
             <div className="platforms">
@@ -1080,6 +1080,13 @@ export default function App() {
                 <div>
                   <h3>CSCI certification</h3>
                   <p>Completed a 2-month cybersecurity internship with CSCI certification.</p>
+                </div>
+              </article>
+              <article className="cred" data-reveal>
+                <BadgeCheck size={22} />
+                <div>
+                  <h3>HackerRank — Frontend Developer (React)</h3>
+                  <p>Passed HackerRank's Frontend Developer (React) certification test; the certificate shows on my HackerRank profile as a verified skill.</p>
                 </div>
               </article>
               <article className="cred" data-reveal>

@@ -302,7 +302,7 @@ section{padding:88px 0;position:relative}
 .logo-rs{width:210px;max-width:none;height:auto;flex:none}
 .platform p{color:var(--muted);font-size:15px;line-height:1.65;margin:10px 0 0}
 .cred-row{display:grid;gap:14px;margin-top:14px}
-@media(min-width:860px){.cred-row{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.cred-row{grid-template-columns:1fr 1fr 1fr}}
 .cred{display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;align-items:flex-start}
 .cred svg{color:var(--red);flex:none;margin-top:2px}
 .cred h3{font-family:var(--mono);font-size:17px;margin:0}
