@@ -4,8 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import emailjs from "@emailjs/browser";
 import {
-  ArrowUpRight, Award, BadgeCheck, Facebook, Github, Linkedin, Mail, Menu, Send,
-  ShieldCheck, X,
+  ArrowUpRight, Award, BadgeCheck, Facebook, Github, Linkedin, Mail, Medal, Menu,
+  Send, ShieldCheck, Trophy, X,
 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,6 +42,64 @@ const STACK = [
   "Prompt Engineering", "AI Security", "Cloud Security", "TryHackMe",
   "Hack The Box", "CTF", "Vercel", "GitHub", "Supabase", "GSAP",
 ];
+
+/* ---------- TryHackMe achievements ----------
+   Values checked read-only on the partner side (Ayanokoji) 2027-01-02 at
+   sir's direction; Jin woo never accesses TryHackMe. Silver League 1st-place
+   badge is NOT earned yet — wording is "currently 1st", never "Winner".
+   No TryHackMe certificate is held; Advent of Cyber 2026 was completed
+   24/24 (2026-12-29) with no certificate issued, so it is shown as a
+   completion fact only. Badge: official static badge image loaded by the
+   visitor's browser with a fresh YYYYMMDD cache-bust each day. */
+const TRYHACKME_ACHIEVEMENT = {
+  topPercent: "4",
+  asOf: "2 Jan 2027",
+  rankTitle: "Mage",
+  level: "Level 9 [0x9]",
+  capabilityScore: "54",
+  highestStreak: "19",
+  league: "Silver League",
+  leagueStanding: "currently 1st",
+  leaguePoints: "6,284",
+  advent: "Advent of Cyber 2026 — 24/24 completed",
+  badgeImageUrl:
+    "https://cdn-images.tryhackme.com/public-profile/0xAriser/badge-b93567a7bf7f.png",
+  /* Supplied by sir himself, 2026-12-31 — link only, never fetched by agent. */
+  profileUsername: "0xAriser",
+  profileUrl: "https://tryhackme.com/p/0xAriser",
+};
+
+function TryHackMeProfileLink() {
+  return (
+    <a
+      className="thm-profile-link"
+      href={TRYHACKME_ACHIEVEMENT.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`View Fahim Faysal's TryHackMe profile, @${TRYHACKME_ACHIEVEMENT.profileUsername} (opens in a new tab)`}
+    >
+      <span>View profile · @{TRYHACKME_ACHIEVEMENT.profileUsername}</span>
+      <span className="thm-profile-arrow" aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+function TryHackMeBadge() {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const now = new Date();
+  const day = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+  return (
+    <div className="thm-badge">
+      <img
+        src={`${TRYHACKME_ACHIEVEMENT.badgeImageUrl}?v=${day}`}
+        alt="Fahim Faysal's official TryHackMe profile badge"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
 
 /* ---------- background canvas: capped, throttled, static under reduced motion ---------- */
 function BgCanvas() {
@@ -1062,6 +1120,7 @@ export default function App() {
                 <div className="logo-plate"><img className="logo-thm" src="/logos/tryhackme.png" alt="TryHackMe logo" loading="lazy" /></div>
                 <h3>TryHackMe</h3>
                 <p>Active learner with multiple rooms completed.</p>
+                <TryHackMeProfileLink />
               </article>
               <article className="platform" data-reveal>
                 <div className="logo-plate"><img className="logo-htb" src="/logos/hackthebox.png" alt="Hack The Box logo" loading="lazy" /></div>
@@ -1096,6 +1155,48 @@ export default function App() {
                   <p>Ambassador work alongside my ResearchSec community role.</p>
                 </div>
               </article>
+            </div>
+
+            <div className="achievements">
+              <div className="sec-head" data-reveal style={{ marginBottom: 28 }}>
+                <p className="eyebrow">Achievements</p>
+                <h2 style={{ fontSize: "clamp(28px,4.5vw,42px)" }}>TryHackMe <span className="red">achievements</span></h2>
+              </div>
+              <div className="achievement-row">
+                <article className="achievement" data-reveal>
+                  <div className="achievement-head">
+                    <Trophy size={22} />
+                    <span>TryHackMe ranking</span>
+                  </div>
+                  <p className="achievement-big">
+                    Top <span className="red">{TRYHACKME_ACHIEVEMENT.topPercent}%</span>
+                  </p>
+                  <p className="achievement-note">
+                    Ranked in the top {TRYHACKME_ACHIEVEMENT.topPercent}% of TryHackMe
+                    learners — [{TRYHACKME_ACHIEVEMENT.rankTitle}],{" "}
+                    {TRYHACKME_ACHIEVEMENT.level}, capability score{" "}
+                    {TRYHACKME_ACHIEVEMENT.capabilityScore}, highest streak{" "}
+                    {TRYHACKME_ACHIEVEMENT.highestStreak}.
+                  </p>
+                  <p className="achievement-meta">
+                    As of {TRYHACKME_ACHIEVEMENT.asOf} · badge refreshes in your browser
+                  </p>
+                  <TryHackMeBadge />
+                  <TryHackMeProfileLink />
+                </article>
+                <article className="achievement achievement-silver" data-reveal>
+                  <div className="achievement-head">
+                    <Medal size={22} />
+                    <span>TryHackMe league</span>
+                  </div>
+                  <p className="achievement-big"><span className="silver">Silver League</span> — currently 1st</p>
+                  <p className="achievement-note">
+                    Leading the current Silver League with {TRYHACKME_ACHIEVEMENT.leaguePoints}{" "}
+                    points, in the promotion zone when checked on {TRYHACKME_ACHIEVEMENT.asOf}.
+                  </p>
+                  <p className="achievement-meta">{TRYHACKME_ACHIEVEMENT.advent}</p>
+                </article>
+              </div>
             </div>
 
             <div style={{ marginTop: 72 }} data-parallax="-14">
